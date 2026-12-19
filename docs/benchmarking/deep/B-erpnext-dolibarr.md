@@ -1,7 +1,7 @@
 # 딥 벤치마킹 B — ERPNext × Dolibarr: 정산/원장/청구 설계
 
 **작성일**: 2026-07-26 · **범위**: frappe/erpnext, Dolibarr/dolibarr 실제 소스 (GitHub `develop` 브랜치) 정독
-**목적**: 국민트랜스 ERP의 정산 계산 엔진(`apps/api/src/settlement-fees/*`)·스키마(`prisma/schema.prisma`)와 두 OSS의 원장/요율/청구서 설계를 비교, 설계 아이디어만 채택(GPL-3.0 — 코드 이식 금지)
+**목적**: 고객사 ERP의 정산 계산 엔진(`apps/api/src/settlement-fees/*`)·스키마(`prisma/schema.prisma`)와 두 OSS의 원장/요율/청구서 설계를 비교, 설계 아이디어만 채택(GPL-3.0 — 코드 이식 금지)
 **선행 문서**: `docs/superpowers/specs/2026-07-25-masterdata-settlement-design.md`(PRD), `docs/benchmarking/2026-07-26-oss-benchmark.md`(1차 얕은 패스)
 
 ---

@@ -1,4 +1,4 @@
-# 심층 벤치마킹 — InvenTree / ModernWMS / openwms(org.openwms) vs 국민트랜스 ERP
+# 심층 벤치마킹 — InvenTree / ModernWMS / openwms(org.openwms) vs 고객사 ERP
 
 **작성일**: 2026-07-26 · **대상 저장소**: inventree/InvenTree(MIT), fjykTec/ModernWMS(Apache-2.0), openwms/org.openwms 계열(Apache-2.0)
 **전제**: 세 라이선스 모두 코드 각색·이식을 허용(출처 표시 조건) — 아래 각 섹션에서 "코드 이식 후보"와 "아이디어만 참고"를 명시적으로 구분한다.
@@ -107,7 +107,7 @@ public class Location extends Target {
 ```
 `LocationGroup.java`(L56-100)는 **물리적 트리와 독립적인 논리적 그룹**(같은 특성의 Location들을 묶음, infeed/outfeed `operationMode`, `groupStateIn`/`groupStateOut` 같은 자동화 제어 상태를 가짐). `TransportUnit.java`(L71-141)는 파렛트/박스/토트 같은 **물리적 운반 용기**로 `Barcode`(유일키), `actualLocation`/`targetLocation`, `parent`(용기 안의 용기 중첩) 필드를 가진다.
 
-→ 이 모델은 **컨베이어/AS-RS 자동화 창고**를 겨냥한다(좌표 기반 위치, 이동 명령 상태기계). 국민트랜스처럼 사람이 직접 적재하는 창고에는 **좌표 복합키·LocationGroup 이원 구조가 과설계**다.
+→ 이 모델은 **컨베이어/AS-RS 자동화 창고**를 겨냥한다(좌표 기반 위치, 이동 명령 상태기계). 고객사처럼 사람이 직접 적재하는 창고에는 **좌표 복합키·LocationGroup 이원 구조가 과설계**다.
 
 ### 2.3 ModernWMS — 3단 평면 구조
 
@@ -122,7 +122,7 @@ public class Location extends Target {
 
 | 단계 | 근거 |
 |---|---|
-| 창고 | 국민트랜스는 다중 창고 가능성 있음(spec에 branch 개념 이미 존재) |
+| 창고 | 고객사는 다중 창고 가능성 있음(spec에 branch 개념 이미 존재) |
 | 구역(Zone) | 보관료 계약(면적 임대)이 "구역" 단위로 걸릴 수 있어 최소 1단계 필요 |
 | 랙-빈(Location) | 파렛트 물리적 위치 추적이 필요해지는 시점(§9 후속 WMS)에만 도입 — MVP에는 없어도 됨 |
 

@@ -1,4 +1,4 @@
-# OSS 기능 벤치마킹 — 국민트랜스 ERP 확장 후보 조사
+# OSS 기능 벤치마킹 — 고객사 ERP 확장 후보 조사
 
 **작성일**: 2026-07-26 · **범위**: 10개 오픈소스 프로젝트 vs. 본 ERP(NestJS 11+Prisma+PostgreSQL / Angular 19+Ionic 8 PWA)의 도메인 갭
 **기준 문서**: `docs/superpowers/specs/2026-07-25-masterdata-settlement-design.md` §9 비범위, `docs/superpowers/2026-07-25-masterdata-settlement-ledger.md` deferred 항목

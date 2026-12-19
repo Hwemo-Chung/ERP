@@ -225,7 +225,7 @@ SCAN_PARTNER (거래처 QR/바코드)
 ## 7. 종합 결론
 
 1. **재고 스냅샷 부재가 가장 근본적인 구조 차이다.** Odoo가 quant/move를 분리한 이유(잔고 조회 O(1) vs 원장 추적)와 우리 ledger Task 11의 `openingStock unbounded scan` 결함은 같은 문제의 다른 표현 — 월별 스냅샷 테이블 하나로 해소 가능(S).
-2. **로케이션·실사·putaway는 spec이 이미 명시적으로 비범위 처리했고, 이 판단은 유지할 근거가 충분하다** — Odoo 수준의 5-tuple quant 정합성·putaway 슬로팅은 국민트랜스 MVP(파렛트/면적 단위 정산)엔 과설계(over-engineering)다.
+2. **로케이션·실사·putaway는 spec이 이미 명시적으로 비범위 처리했고, 이 판단은 유지할 근거가 충분하다** — Odoo 수준의 5-tuple quant 정합성·putaway 슬로팅은 고객사 MVP(파렛트/면적 단위 정산)엔 과설계(over-engineering)다.
 3. **shopfloor의 `next_state` 기반 상태 응답 패턴은 라이선스 리스크 없이(개념만) 바로 이식 가능**하고, 선행 조사가 뽑은 "바코드/QR 입출고 스캔"(TOP 3) 구현 시 화면 전이 설계의 뼈대로 바로 쓸 수 있다.
 4. **회계 lock date의 소프트/하드 이중 트랙은 지금 도입할 실익이 없다** — `SettlementPeriod` 단일 트랙으로 spec 요구사항(HQ_ADMIN 마감 해제)을 이미 충족.
 

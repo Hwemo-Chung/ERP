@@ -1,6 +1,6 @@
 # 심화 설계 벤치마킹 — ever-gauzy / enatega / openboxes
 
-**작성일**: 2026-07-26 · **대상**: 국민트랜스 ERP(NestJS 11 + Prisma + PostgreSQL, Angular 19 + Ionic 8 PWA + Capacitor)
+**작성일**: 2026-07-26 · **대상**: 고객사 ERP(NestJS 11 + Prisma + PostgreSQL, Angular 19 + Ionic 8 PWA + Capacitor)
 **전제 문서**: `docs/superpowers/specs/2026-07-25-masterdata-settlement-design.md`, `prisma/schema.prisma`, `apps/api/src/orders/order-state-machine.ts`, `docs/benchmarking/2026-07-26-oss-benchmark.md`(얕은 1차 조사 — 본 문서가 심화판)
 
 **방법론**: 3개 병렬 서브에이전트가 `gh api`/raw.githubusercontent.com으로 실제 소스를 직접 fetch. README나 마케팅 문구가 아니라 실제 코드(엔티티/가드/리졸버)를 인용. 검증 안 된 내용은 `[Unknown]`/`[Low]`로 명시.
@@ -191,7 +191,7 @@ enum AdjustmentReason {
 }
 ```
 
-- OpenBoxes의 "고정 코드 4종 + DB 시드 N종" **이중 구조는 우리 규모(창고 1~수개, 일 1만 건)엔 과설계** — YAGNI. 우리는 `TransactionType` enum 4~5개로 충분하고, 세부 사유는 신규 컬럼 `reasonCode: AdjustmentReason?`로 족하다. OpenBoxes가 DB 시드 테이블을 쓰는 이유는 전 세계 여러 기관이 커스텀 타입을 운영 중 추가해야 하는 SaaS형 배포 특성 때문 — 국민트랜스는 단일 회사 ERP이므로 이 유연성이 불필요한 비용이다.
+- OpenBoxes의 "고정 코드 4종 + DB 시드 N종" **이중 구조는 우리 규모(창고 1~수개, 일 1만 건)엔 과설계** — YAGNI. 우리는 `TransactionType` enum 4~5개로 충분하고, 세부 사유는 신규 컬럼 `reasonCode: AdjustmentReason?`로 족하다. OpenBoxes가 DB 시드 테이블을 쓰는 이유는 전 세계 여러 기관이 커스텀 타입을 운영 중 추가해야 하는 SaaS형 배포 특성 때문 — 고객사는 단일 회사 ERP이므로 이 유연성이 불필요한 비용이다.
 - `WarehouseTransaction`은 이미 헤더=라인이 1:1(quantity 1개, product 1개)이라 OpenBoxes의 Transaction/TransactionEntry 분리(헤더 1: 라인 N)는 **지금 필요 없음** — 한 실적 입력에 여러 품목을 한 번에 넣는 화면이 생기기 전까지는(엑셀 업로드는 이미 행 단위라 문제 없음). 도입한다면 `WarehouseTransaction`(헤더: partnerId, transactionDate, source) + `WarehouseTransactionLine`(라인: productId, quantity)으로 쪼개되, **직접입력 화면이 다품목 동시입력을 요구하게 될 때**로 미룬다(YAGNI, 지금은 불필요한 리팩터).
 - 이동(TRANSFER) 타입은 로케이션 모델(1차 벤치마킹 #5, 비범위)이 없는 지금은 의미가 없다 — 로케이션 도입과 묶어서 후속 PRD.
 
@@ -220,7 +220,7 @@ Person carrier          // 실제로 물건을 옮기는 사람/조직
 String driverName       // 주석: "재고 이동용으로 추가됨(carrier를 써야 함)" — 사실상 임시방편으로 인정된 중복 필드
 ShipmentMethod shipmentMethod  // 배송 캐리어/서비스 종류
 ```
-**차량 번호판·톤수·차량단가 필드가 아예 없다.** 비용(요율)은 Shipment에 붙지 않고 별도 Invoice/InvoiceItem 쪽에서 다뤄진다. 이는 의료 물류(공급망 중심, 자체 차량 소유가 아닌 외주 캐리어 중심) 도메인 특성 — **국민트랜스의 "차량 단가표"(`TransportRateCard`: vehicleType/tonnage/containerSize) 요구사항엔 OpenBoxes Shipment가 참고가 안 된다.** 이 부분은 우리가 이미 더 구체적으로 설계돼 있다.
+**차량 번호판·톤수·차량단가 필드가 아예 없다.** 비용(요율)은 Shipment에 붙지 않고 별도 Invoice/InvoiceItem 쪽에서 다뤄진다. 이는 의료 물류(공급망 중심, 자체 차량 소유가 아닌 외주 캐리어 중심) 도메인 특성 — **고객사의 "차량 단가표"(`TransportRateCard`: vehicleType/tonnage/containerSize) 요구사항엔 OpenBoxes Shipment가 참고가 안 된다.** 이 부분은 우리가 이미 더 구체적으로 설계돼 있다.
 
 ### 4.3 상태 — 저장이 아니라 이벤트에서 계산
 
@@ -292,7 +292,7 @@ gauzy를 조사한 결과 **이보다 나은 "선언적 필드 마스킹" 메커
 
 ### 6.3 우리 4-role(HQ_ADMIN/WAREHOUSE_STAFF/PARTNER_COORDINATOR/INSTALLER) + BRANCH_MANAGER 구조와 비교
 
-gauzy는 역할(role) 자체보다 **역할에 매핑된 개별 permission 200여 개**가 실질 단위다(역할은 permission의 묶음일 뿐). 우리는 `Role` enum 5종(`HQ_ADMIN/BRANCH_MANAGER/PARTNER_COORDINATOR/INSTALLER/WAREHOUSE_STAFF`)에 `@Roles()`로 직접 게이팅한다 — **세분화 수준이 훨씬 거칠다.** 지금 규모(회사 1개, 역할 5개, 필드마스킹 필요 지점 1~2곳)에서는 이게 적절한 선택이다(YAGNI) — gauzy의 200개 permission enum + role-permission 매핑 테이블은 다중 조직/커스터마이징 가능한 SaaS를 위한 설계이고, 국민트랜스처럼 역할이 고정된 단일회사 ERP엔 관리 오버헤드만 늘린다. **"역할이 6개, 7개로 늘어나거나 역할별로 세부 권한을 관리자가 커스터마이징해야 할 필요가 생기기 전까지는 지금 방식을 유지하는 게 맞다.**
+gauzy는 역할(role) 자체보다 **역할에 매핑된 개별 permission 200여 개**가 실질 단위다(역할은 permission의 묶음일 뿐). 우리는 `Role` enum 5종(`HQ_ADMIN/BRANCH_MANAGER/PARTNER_COORDINATOR/INSTALLER/WAREHOUSE_STAFF`)에 `@Roles()`로 직접 게이팅한다 — **세분화 수준이 훨씬 거칠다.** 지금 규모(회사 1개, 역할 5개, 필드마스킹 필요 지점 1~2곳)에서는 이게 적절한 선택이다(YAGNI) — gauzy의 200개 permission enum + role-permission 매핑 테이블은 다중 조직/커스터마이징 가능한 SaaS를 위한 설계이고, 고객사처럼 역할이 고정된 단일회사 ERP엔 관리 오버헤드만 늘린다. **"역할이 6개, 7개로 늘어나거나 역할별로 세부 권한을 관리자가 커스터마이징해야 할 필요가 생기기 전까지는 지금 방식을 유지하는 게 맞다.**
 
 ---
 
