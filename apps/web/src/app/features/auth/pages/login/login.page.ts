@@ -168,14 +168,6 @@ import { ROUTES } from '@shared/constants';
               </button>
             </form>
 
-            <div class="form-footer">
-              <p>
-                {{
-                  'AUTH.LOGIN.TEST_ACCOUNT'
-                    | translate: { username: 'admin', password: 'admin123!' }
-                }}
-              </p>
-            </div>
           </div>
         </div>
       </div>
