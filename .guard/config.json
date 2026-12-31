@@ -70,7 +70,12 @@
               "total": 2,
               "unassigned": 1,
               "assigned": 1,
-              "completed": 0
+              "confirmed": 0,
+              "released": 0,
+              "dispatched": 0,
+              "completed": 0,
+              "cancelled": 0,
+              "pending": 1
             }
           }
         },
@@ -240,7 +245,12 @@
               "total": 2,
               "unassigned": 1,
               "assigned": 1,
-              "completed": 0
+              "confirmed": 0,
+              "released": 0,
+              "dispatched": 0,
+              "completed": 0,
+              "cancelled": 0,
+              "pending": 1
             }
           }
         },
