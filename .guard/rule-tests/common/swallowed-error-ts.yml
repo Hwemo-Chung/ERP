@@ -1,0 +1,11 @@
+id: swallowed-error-ts
+valid:
+  - "try { a(); } catch (e) { report(e); }"
+  - "p.catch((e) => { report(e); });"
+  - "p.catch(report);"
+invalid:
+  - "try { a(); } catch {}"
+  - "try { a(); } catch (e) { /* ignore */ }"
+  - "try { a(); } catch (e) {\n  // ignore\n}"
+  - "p.catch(() => {});"
+  - "p.then(f).catch((e: unknown) => {});"

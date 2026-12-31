@@ -1,0 +1,6 @@
+id: swallowed-error-rust
+valid:
+  - "fn f() { let x = a().ok(); }"
+  - "fn f() -> Option<u8> { a().ok() }"
+invalid:
+  - "fn f() { std::fs::remove_file(p).ok(); }"

@@ -1,0 +1,6 @@
+id: swallowed-error-kotlin
+valid:
+  - "fun f() { try { a() } catch (e: Exception) { log(e) } }"
+invalid:
+  - "fun f() { try { a() } catch (e: Exception) { } }"
+  - "fun f() {\n  try { a() } catch (_: Exception) {\n    // ignore\n  }\n}"

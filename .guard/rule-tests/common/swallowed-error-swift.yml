@@ -1,0 +1,6 @@
+id: swallowed-error-swift
+valid:
+  - "func f() { do { try a() } catch { log(error) } }"
+invalid:
+  - "func f() { do { try a() } catch { } }"
+  - "func f() { do { try a() } catch let e as Foo { /* ignore */ } }"

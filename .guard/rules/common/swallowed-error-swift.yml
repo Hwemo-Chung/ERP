@@ -1,0 +1,7 @@
+id: swallowed-error-swift
+language: Swift
+severity: error
+message: 오류를 삼키는 빈 처리입니다. 원인을 고치거나 호출한 쪽에 알리세요.
+rule:
+  kind: catch_block
+  regex: '^catch\b[^{]*\{(?:\s|//[^\n]*(?:\n|$)|/\*(?s:.*?)\*/)*\}$'

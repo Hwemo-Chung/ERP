@@ -1,0 +1,6 @@
+id: swallowed-error-python
+valid:
+  - "try:\n    a()\nexcept ValueError as e:\n    log(e)"
+invalid:
+  - "try:\n    a()\nexcept Exception:\n    pass"
+  - "try:\n    a()\nexcept:\n    ..."

@@ -1,0 +1,8 @@
+id: no-double-data-unwrap
+valid:
+  - 'this.products.set(res.data);'
+  - 'const orders = response.data.map(transformOrder);'
+invalid:
+  - 'this.orders.set(response.data.data);'
+  - 'const items = res?.data?.data;'
+  - 'const items = res.data?.data ?? [];'

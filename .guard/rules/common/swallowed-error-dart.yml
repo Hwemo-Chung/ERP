@@ -1,0 +1,11 @@
+id: swallowed-error-dart
+language: Dart
+severity: error
+message: 오류를 삼키는 빈 처리입니다. 원인을 고치거나 호출한 쪽에 알리세요.
+rule:
+  kind: block
+  regex: '^\{(?:\s|//[^\n]*(?:\n|$)|/\*(?s:.*?)\*/)*\}$'
+  inside:
+    kind: try_statement
+  follows:
+    kind: catch_clause

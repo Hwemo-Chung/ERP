@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>고장 난 화면</title>
+  </head>
+  <body style="background: #fff">
+    <main>
+      <h1>고장 난 화면</h1>
+      <p>ORDER.STATUS.PENDING</p>
+      <p style="color: #ddd">읽기 어려운 글자</p>
+      <p style="width: 80px; overflow: hidden; white-space: nowrap">잘려서 끝까지 보이지 않는 문장</p>
+      <img src="missing.png" alt="없는 그림" width="40" height="40" />
+      <button type="button"></button>
+      <div style="width: 900px; height: 20px; background: #eee"></div>
+    </main>
+    <script>
+      console.error('주문을 불러오지 못함');
+      setTimeout(() => { throw new Error('처리되지 않은 오류'); });
+    </script>
+  </body>
+</html>

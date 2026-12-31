@@ -1,0 +1,12 @@
+id: no-double-data-unwrap
+language: TypeScript
+severity: error
+message: apiResponseInterceptor가 바깥 { success, data }를 이미 벗깁니다. response.data로 읽으세요.
+files:
+  - apps/web/src/**/*.ts
+  - apps/mobile/src/**/*.ts
+rule:
+  any:
+    - pattern: $R.data.data
+    - pattern: $R.data?.data
+    - pattern: $R?.data?.data
