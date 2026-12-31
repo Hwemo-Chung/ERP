@@ -1,6 +1,7 @@
+/* eslint-disable */
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, relative } from 'node:path';
 import { count, writeBaseline } from './baseline.mjs';
@@ -10,6 +11,8 @@ import { scan } from './static.mjs';
 
 const WORKFLOW = '.github/workflows/guard.yml';
 const SHIPPED = ['guard.mjs', 'ui.mjs', 'lib', 'rules/common', 'rule-tests/common', 'ui-fixtures', 'package.json', 'package-lock.json', 'sgconfig.yml', '.gitignore'];
+const ESLINT = /(^|\/)(eslint\.config\.\w+|\.eslintrc(\.\w+)?)$/;
+const LINT_OFF = '/* eslint-disable */\n';
 const VIEWPORTS = [
   { name: 'phone', width: 390, height: 844 },
   { name: 'desktop', width: 1280, height: 800 },
@@ -41,6 +44,15 @@ function projectInstall(root, plan) {
     npm: plan.hasLock ? 'npm ci' : 'npm install',
   }[plan.pm];
   return [...(tool ? [`- run: npm install -g ${tool}`] : []), ...(plan.pm === 'yarn' ? ['- run: corepack enable'] : []), `- run: ${install}`];
+}
+
+// 저장소의 eslint .가 이 폴더까지 읽는다. 저장소의 ESLint 설정을 고치지 않고 빼는 방법은 파일 머리글뿐이다.
+function keepOutOfEslint(guardDir) {
+  const scripts = ['guard.mjs', 'ui.mjs', 'ui-fixtures/sw.js', ...readdirSync(join(guardDir, 'lib')).filter((f) => f.endsWith('.mjs')).map((f) => join('lib', f))];
+  for (const f of scripts.map((p) => join(guardDir, p))) {
+    const [, shebang, body] = readFileSync(f, 'utf8').match(/^(#![^\n]*\n)?([\s\S]*)$/);
+    if (!body.startsWith(LINT_OFF)) writeFileSync(f, `${shebang ?? ''}${LINT_OFF}${body}`);
+  }
 }
 
 export function workflow(root, plan, ui) {
@@ -176,7 +188,7 @@ export async function init(here, root, opt) {
   console.log(`기존 CI에 없어서 더하는 검사: ${plan.jobs.flatMap((j) => j.run).join(', ') || '없음'}`);
   if (plan.skipped.length) console.log(`npm으로 설치되지 않는 도구를 써서 뺀 검사: ${plan.skipped.join(', ')}. CI에 넣으려면 그 도구를 설치하는 단계를 직접 더해 주세요.`);
   console.log(`화면 검사: ${ui.map((a) => `${a.name} ${a.routes.map((r) => r.path ?? r).join(' ')}`).join(', ') || '웹 화면을 찾지 못해 넣지 않습니다'}`);
-  console.log(`지금 있는 문제 ${found.length}건${old ? '' : '은 기준선에 기록하고, 늘어날 때만 실패합니다'}`);
+  console.log(`지금 있는 문제 ${found.length}건${old ? '' : '은 기준선에 기록하고, 건수가 늘거나 줄면 실패합니다'}`);
   for (const [rule, by] of Object.entries(count(found))) {
     console.log(`  ${rule} ${Object.values(by).reduce((a, b) => a + b, 0)}건: ${Object.keys(by).slice(0, 3).join(', ')}${Object.keys(by).length > 3 ? ' 외' : ''}`);
   }
@@ -191,6 +203,7 @@ export async function init(here, root, opt) {
       rmSync(join(guardDir, p), { recursive: true, force: true });
       cpSync(join(here, p), join(guardDir, p), { recursive: true });
     }
+    if (listFiles(root).some((f) => ESLINT.test(f))) keepOutOfEslint(guardDir);
   }
   for (const p of ['rules/project', 'rule-tests/project']) {
     if (existsSync(join(guardDir, p))) continue;

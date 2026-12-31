@@ -50,6 +50,14 @@ preferred_patterns:
       }
 
 critical_rules:
+  inject_function:
+    rule: "클래스 필드 초기화자에서만 사용"
+    correct: "private readonly service = inject(MyService);"
+    wrong: |
+      someMethod() {
+        const service = inject(MyService); // ERROR!
+      }
+
   state_machine:
     rule: "OrderStateMachine 통해서만 상태 전환"
     error_code: "E2001 = Invalid state transition"

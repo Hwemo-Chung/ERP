@@ -1,3 +1,4 @@
+/* eslint-disable */
 export function probe() {
   const found = [];
   const add = (check, detail) => found.push({ check, detail: String(detail).replace(/\s+/g, ' ').trim().slice(0, 160) });

@@ -1,8 +1,11 @@
+/* eslint-disable */
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
 
 const FILE = /(^|\/)(CLAUDE|AGENTS|GEMINI)\.md$|^\.github\/(copilot-instructions\.md|instructions\/.+\.md)$|^\.cursor\/rules\/.+|(^|\/)skills\/[^/]+\/SKILL\.md$/;
 const RULE_LINE = /\b(always|never|must(?: not)?|only|do not|don['’]t|avoid|critical|important)\b|반드시|항상|절대|금지|하지\s*(?:마|말|않)|必ず|禁止|しないで/i;
+
+const SOURCE_PATH = /^(?:\.\/)?[\w@.-]+(?:\/[\w@.-]+)+\.(?:[cm]?[jt]sx?|vue|svelte|s?css|py|kts?|java|swift|dart|rs|go|luau?|sh|sql|prisma|gradle)$/i;
 
 export const isInstruction = (f) => FILE.test(f);
 
@@ -46,7 +49,7 @@ export function scanInstructions(root, files) {
         }
       }
       for (const s of code) {
-        if (!/^(?:\.\/)?[\w@.-]+(?:\/[\w@.-]+)+\.[a-z]{1,5}$/i.test(s) || /^[\w-]+\.[a-z]{2,}\//i.test(s)) continue;
+        if (!SOURCE_PATH.test(s) || /^[\w-]+\.[a-z]{2,}\//i.test(s) || s.startsWith('../')) continue;
         const p = normalize(s);
         const known = existsSync(join(root, p)) || existsSync(join(root, dirname(file), p)) || files.some((f) => f.endsWith(`/${p}`));
         if (!known) add(file, i + 1, s);

@@ -5,11 +5,6 @@
       "apps/web/src/app/features/reports/pages/release-summary/release-summary.page.ts": 1
     },
     "swallowed-error-ts": {
-      "apps/mobile/src/app/core/services/auth.service.ts": 1,
-      "apps/mobile/src/app/store/orders/orders.store.ts": 1,
-      "apps/web/src/app/core/services/auth.service.ts": 1,
-      "apps/web/src/app/shared/services/i18n.service.ts": 1,
-      "apps/web/src/app/store/orders/orders.store.ts": 1,
       "e2e/pages/base.page.ts": 1,
       "e2e/specs/completion/completion.spec.ts": 1,
       "e2e/specs/reports/reports.spec.ts": 2

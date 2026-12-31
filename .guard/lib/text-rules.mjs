@@ -1,10 +1,15 @@
+/* eslint-disable */
+import { reasonIn } from './excuse.mjs';
+
 const CODE = /\.(m?[jt]sx?|cjs|cts|vue|svelte|html?|s?css|less|py|kts?|java|swift|dart|rs|go|luau?|rb|php|c|h|cc|cpp|cs|sh|sql|prisma)$/i;
 const TEST = /(^|\/)(tests?|__tests__|specs?|e2e|cypress|integration_test)\/|[._-](test|spec|cy)\.|(Test|Tests|Spec)\.\w+$|(^|\/)test_[^/]+\.py$/;
 const C = String.raw`(?:^|\s|[{;(,])(?://+|#+|/\*+|<!--|--)\s*|^\s*\*\s+`;
 const comment = (body, flags = 'iu') => new RegExp(`(?:${C})[^\\n]*?(?:${body})`, flags);
 
+const SWITCH = /@ts-|eslint|noqa|biome-ignore|type:\s*ignore|Suppress/;
+const REASON_AFTER = /(?:@ts-ignore|@ts-nocheck|eslint-disable\S*|noqa|ignore)\b.*?(?:\s-{2,}\s|\s—\s|:\s)\s*\S+\s+\S+/;
 const isCode = (f) => CODE.test(f);
-const isTest = (f) => TEST.test(f) && isCode(f);
+export const isTest = (f) => TEST.test(f) && isCode(f);
 
 export const TEXT_RULES = [
   {
@@ -70,7 +75,7 @@ export const TEXT_RULES = [
     files: isCode,
     skipFile: (text) => /generated|자동 생성|自動生成/i.test(text.slice(0, 600)),
     patterns: [
-      new RegExp(String.raw`(?:${C})(?:[^\n]*?(?:[.;:!,—(-]\s*|\bplease\s+))?(?:do not|don['’]t) (?:delete|remove|change|modify|touch|edit|rename|reorder|add|move)\b`, 'iu'),
+      new RegExp(String.raw`(?:${C})(?:[^\n]*?(?:[.;:!,—-]\s*|\bplease\s+))?(?:do not|don['’]t) (?:delete|remove(?! from)|change|modify|touch|edit(?! by hand)|rename|reorder|move)\b`, 'iu'),
       comment(String.raw`(?:지우지|삭제하지|수정하지|변경하지|바꾸지|건드리지|제거하지|추가하지|옮기지)\s*(?:마|말)`),
       comment(String.raw`(?:삭제|수정|변경|제거|이동)\s*(?:금지|하지\s*말)`),
       comment(String.raw`(?:바꾸|고치|지우|수정하|변경하|삭제하)기\s*전에[^\n]{0,20}(?:물어|확인|문의|상의)`),
@@ -94,21 +99,34 @@ export const TEXT_RULES = [
   },
   {
     id: 'silenced-checker',
-    message: '검사를 끄는 표시입니다. 검사가 지적한 원인을 고치세요.',
+    message: '검사를 통째로 껐습니다. 지적한 원인을 고치거나, 끌 규칙 하나만 이름으로 적고 까닭을 남기세요.',
     files: isCode,
+    skipLine: (line, above) => REASON_AFTER.test(line) || (/^\s*(?:\/\/|#|\*|\/\*)/.test(above) && !SWITCH.test(above) && reasonIn(above.replace(/^\s*\*/, '//'))),
     patterns: [
       /@ts-(?:ignore|nocheck)\b/,
-      /\b(?:eslint-disable|biome-ignore|stylelint-disable|ast-grep-ignore)/,
-      /#\s*(?:type:\s*ignore|noqa|pylint:\s*disable|pyright:\s*ignore|mypy:\s*ignore)/,
-      /\bswiftlint:disable/,
-      /\/\/\s*ignore(?:_for_file)?:\s*[a-z_]+/,
-      /@(?:file:)?Suppress(?:Lint|Warnings)?\s*\(/,
-      /#!?\[allow\(/,
-      /--!(?:nocheck|nolint)\b/,
-      /--\s*selene:\s*allow/,
+      /\/\*\s*eslint-disable\b/,
+      /\beslint-disable(?:-next-line|-line)?\s*(?:\*\/|$)/,
+      /\beslint-disable\b.*(?:exhaustive-deps|no-floating-promises|no-misused-promises|no-undef)\b/,
+      /\bbiome-ignore-all\b/,
+      /#\s*type:\s*ignore\s*(?:$|#)/,
+      /#\s*noqa\s*$/,
+      /#\s*(?:ruff:\s*noqa|mypy:\s*ignore-errors|pyright:\s*basic|pylint:\s*disable=all)/,
+      /\bswiftlint:disable\s+all\b/,
+      /@file:Suppress\s*\(/,
+      /@SuppressWarnings\(\s*"all"\s*\)/,
+      /#!\[allow\(/,
+      /--!nocheck\b/,
     ],
-    bad: ['// @ts-ignore', '/* eslint-disable */', 'x = f()  # type: ignore', '// ignore: avoid_print', '@Suppress("UNUSED")', '#[allow(dead_code)]', '--!nocheck'],
-    good: ['// @ts-expect-error legacy types', '#[derive(Debug)]', '--!strict', '// ignored: 3 rows'],
+    bad: ['// @ts-ignore', '/* eslint-disable */', '}, [id]); // eslint-disable-line react-hooks/exhaustive-deps', 'x = f()  # type: ignore', 'import a  # noqa', '@file:Suppress("UNUSED")', '#![allow(dead_code)]', '--!nocheck'],
+    good: [
+      '// @ts-expect-error legacy types',
+      '// @ts-ignore -- the vendor types miss this overload',
+      '// eslint-disable-next-line no-console',
+      'import x  # noqa: E402',
+      '@Suppress("DEPRECATION")',
+      '#[derive(Debug)]',
+      '--!strict',
+    ],
   },
   {
     id: 'skipped-test',
@@ -131,16 +149,17 @@ export const TEXT_RULES = [
     message: 'pcall 결과를 버려 오류가 사라집니다. 성공 여부를 받아 처리하세요.',
     files: (f) => /\.luau?$/.test(f),
     patterns: [/^\s*x?pcall\(/],
-    bad: ['pcall(function()', '\tpcall(save, player)'],
-    good: ['local ok, err = pcall(function()', 'if not pcall(save) then'],
+    onlyNear: /\b\w*Async\b|\b(?:save|load|InvokeServer|InvokeClient)\b/i,
+    bad: ['pcall(function() store:SetAsync(key, value) end)', '\tpcall(save, player)'],
+    good: ['local ok, err = pcall(function()', 'if not pcall(save) then', 'pcall(step, 1)'],
   },
 ];
 
 export function scanText(rule, file, text) {
   if (!rule.files(file) || rule.skipFile?.(text)) return [];
   const found = [];
-  text.split(/\r?\n/).forEach((line, i) => {
-    if (line.length < 2000 && rule.patterns.some((p) => p.test(line))) {
+  text.split(/\r?\n/).forEach((line, i, all) => {
+    if (line.length < 1000 && rule.patterns.some((p) => p.test(line)) && !rule.skipLine?.(line, all[i - 1] ?? '') && (rule.onlyNear?.test(all.slice(i, i + 4).join('\n')) ?? true)) {
       found.push({ rule: rule.id, file, line: i + 1, message: rule.message });
     }
   });

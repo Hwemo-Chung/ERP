@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* eslint-disable */
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
@@ -15,7 +16,7 @@ const HELP = `사용법: node guard.mjs <명령>
   ui            화면 검사를 돌린다 (--self-test, --update)
   test          규칙마다 잡아야 할 예와 통과할 예로 규칙 자체를 시험한다
   baseline      고친 만큼 기준선을 낮춘다 (--accept <규칙>: 그 규칙의 현재 건수를 받아들인다)
-  candidates    지시문에서 검사로 옮길 만한 줄을 찾는다
+  candidates    지시문에서 검사를 더할 만한 줄을 찾는다
   uninstall     이 저장소에서 검사와 CI를 뺀다 (--dry-run, --yes)
   global        전역 지침 파일에 규칙을 넣는다 (--dry-run, --yes, --uninstall, --print)`;
 
@@ -92,7 +93,7 @@ const commands = {
     const root = repoRoot(process.cwd());
     const lines = candidates(root, listFiles(root));
     lines.forEach((l) => console.log(`${l.file}:${l.line}  ${l.text}`));
-    console.log(`검사로 옮길 수 있는지 볼 줄: ${lines.length}개`);
+    console.log(`검사를 더할지 볼 줄: ${lines.length}개`);
     return 0;
   },
 

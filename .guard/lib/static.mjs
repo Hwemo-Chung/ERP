@@ -1,12 +1,15 @@
+/* eslint-disable */
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { excused } from './excuse.mjs';
 import { scanInstructions } from './instructions.mjs';
 import { GUARD_DIR } from './repo.mjs';
-import { TEXT_RULES, scanText, selfTest } from './text-rules.mjs';
+import { TEXT_RULES, isTest, scanText, selfTest } from './text-rules.mjs';
 
 const BINARY = /\.(png|jpe?g|gif|webp|avif|ico|icns|svg|pdf|zip|gz|tgz|jar|apk|aab|ipa|keystore|ttf|otf|woff2?|mp[34]|m4a|wav|ogg|mov|webm|xlsx?|docx?|pptx?|sqlite|db|bin|so|dylib|dll|wasm|rbx[lm]x?)$/i;
-const GENERATED = /(^|\/)(pnpm-lock\.yaml|package-lock\.json|yarn\.lock|bun\.lockb?|Cargo\.lock|pubspec\.lock|Podfile\.lock|poetry\.lock|uv\.lock|gradlew(\.bat)?)$|\.min\.(js|css)$|\.(g|freezed|mocks)\.dart$|(^|\/)app_localizations(_\w+)?\.dart$|(^|\/)(vendor|third_party|Pods|node_modules)\//;
+const GENERATED = /(^|\/)(pnpm-lock\.yaml|package-lock\.json|yarn\.lock|bun\.lockb?|Cargo\.lock|pubspec\.lock|Podfile\.lock|poetry\.lock|uv\.lock|gradlew(\.bat)?)$|\.min\.(js|css)$|\.(g|freezed|mocks)\.dart$|(^|\/)app_localizations(_\w+)?\.dart$|(^|\/)(vendor|third_party|Pods|node_modules|dev-dist|storybook-static)\/|(^|\/)(google-services\.json|GoogleService-Info\.plist)$/;
+const LONGEST_LINE = 1000;
 
 function readText(root, file) {
   if (BINARY.test(file) || GENERATED.test(file)) return null;
@@ -31,12 +34,22 @@ function astGrep(root, guardDir, files) {
   if (r.error) throw r.error;
   if (r.status > 1 || (r.status === 1 && !r.stdout.trim())) throw new Error(`ast-grep 실행 실패:\n${r.stderr}`);
   const keep = new Set(files);
+  const sources = new Map();
+  const source = (file) => sources.get(file) ?? sources.set(file, readFileSync(join(root, file), 'utf8').split('\n')).get(file);
+  const worthwhile = (m) => {
+    if (!m.rule.startsWith('swallowed-error-')) return true;
+    const lines = source(m.file);
+    if (lines[m.line - 1].length > LONGEST_LINE) return false;
+    const before = [...lines.slice(Math.max(0, m.line - 40), m.line - 1), lines[m.line - 1].slice(0, m.column)].join('\n');
+    return !excused(m.text, before, isTest(m.file), m.rule.slice('swallowed-error-'.length));
+  };
   return r.stdout
     .split('\n')
     .filter(Boolean)
     .map((l) => JSON.parse(l))
-    .map((m) => ({ rule: m.ruleId, file: m.file.replaceAll('\\', '/').replace(/^\.\//, ''), line: m.range.start.line + 1, message: m.message }))
-    .filter((m) => keep.has(m.file) && !GENERATED.test(m.file));
+    .map((m) => ({ rule: m.ruleId, file: m.file.replaceAll('\\', '/').replace(/^\.\//, ''), line: m.range.start.line + 1, column: m.range.start.column, text: m.text, message: m.message }))
+    .filter((m) => keep.has(m.file) && !GENERATED.test(m.file) && worthwhile(m))
+    .map(({ rule, file, line, message }) => ({ rule, file, line, message }));
 }
 
 export function scan(root, guardDir, files, off = {}) {

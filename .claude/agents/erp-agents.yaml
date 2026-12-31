@@ -91,8 +91,9 @@ agents:
       ```
       
       Critical Rules:
-      1. OnPush + Signals 조합 필수
-      2. Template에서 Control Flow (@if, @for) 사용
+      1. inject()는 클래스 필드 초기화자에서만 사용
+      2. OnPush + Signals 조합 필수
+      3. Template에서 Control Flow (@if, @for) 사용
 
   # =====================================
   # NestJS 11.0.0 Backend Specialist

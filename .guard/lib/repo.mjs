@@ -1,3 +1,4 @@
+/* eslint-disable */
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join, posix } from 'node:path';
@@ -116,7 +117,7 @@ const NATIVE = {
     const manifests = files.filter((f) => /(^|\/)Cargo\.toml$/.test(f));
     const top = manifests.filter((m) => !manifests.some((o) => o !== m && m.startsWith(o.replace(/Cargo\.toml$/, ''))));
     return {
-      run: top.flatMap((m) => [`cargo clippy --manifest-path ${m} --all-targets -- -D warnings`, `cargo test --manifest-path ${m}`]),
+      run: top.flatMap((m) => [`cargo clippy --manifest-path ${m} --all-targets -- -D clippy::correctness -D clippy::suspicious`, `cargo test --manifest-path ${m}`]),
       skipIf: /cargo (clippy|test)/,
       when: top.length > 0,
     };

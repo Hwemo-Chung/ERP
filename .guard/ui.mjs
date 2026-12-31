@@ -1,3 +1,4 @@
+/* eslint-disable */
 import { spawn } from 'node:child_process';
 import { createReadStream, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -58,8 +59,9 @@ async function visit(browser, origin, ui, route, viewport, shotPath) {
     locale: ui.locale ?? 'ko-KR',
     timezoneId: ui.timezone ?? 'Asia/Seoul',
     reducedMotion: 'reduce',
-    serviceWorkers: 'block',
+    serviceWorkers: ui.mock ? 'block' : 'allow',
   });
+  if (ui.mock) await context.addInitScript(() => delete Navigator.prototype.serviceWorker);
   const found = [];
   const add = (check, detail) => found.push({ check, detail });
   const quiet = (ui.ignoreConsole ?? []).map((p) => new RegExp(p));
@@ -78,6 +80,7 @@ async function visit(browser, origin, ui, route, viewport, shotPath) {
   }
 
   const page = await context.newPage();
+  if (ui.now) await page.clock.setFixedTime(new Date(ui.now));
   page.on('pageerror', (e) => add('page-error', e.message.split('\n')[0]));
   page.on('console', (m) => {
     const text = m.text();
@@ -112,9 +115,18 @@ async function visit(browser, origin, ui, route, viewport, shotPath) {
   for (const v of violations.filter((x) => ['critical', 'serious'].includes(x.impact))) {
     for (const n of v.nodes) add(`a11y-${v.id}`, n.slice(0, 160));
   }
-  await page.screenshot({ path: shotPath, fullPage: true });
+  await takePicture(page, shotPath);
   await context.close();
   return found;
+}
+
+async function takePicture(page, path) {
+  for (const fullPage of [true, false]) {
+    const failure = await page.screenshot({ path, fullPage, timeout: 15_000 }).then(() => null, (e) => e);
+    if (!failure) return;
+    if (failure.name !== 'TimeoutError') throw failure;
+  }
+  console.log(`화면이 계속 움직여 사진을 남기지 못했습니다: ${page.url()}`);
 }
 
 async function runApp(root, out, ui) {
@@ -156,14 +168,17 @@ export async function selfTestUi(guardDir) {
   const browser = await chromium.launch();
   const dir = join(guardDir, 'out');
   mkdirSync(dir, { recursive: true });
-  const at = (path, extra) => visit(browser, server.url, {}, { path, ...extra }, viewports[0], join(dir, 'self-test.png'));
+  const at = (path, extra, ui = {}) => visit(browser, server.url, ui, { path, ...extra }, viewports[0], join(dir, 'self-test.png'));
   try {
     const broken = [
       ...(await at('/broken.html')),
       ...(await at('/moved.html', { see: '이 글은 없음' })),
       ...(await at('/blank.html')),
     ].map((f) => f.check);
-    const clean = await at('/clean.html', { see: '정상 화면' });
+    const clean = [
+      ...(await at('/clean.html', { see: '정상 화면' })),
+      ...(await at('/clean.html', { see: '2001. 2. 3.' }, { now: '2001-02-03T12:00:00+09:00' })),
+    ];
     const missed = expected.filter((e) => !broken.includes(e));
     missed.forEach((m) => console.log(`잡지 못함: ${m}`));
     clean.forEach((c) => console.log(`잘못 잡음: ${c.check} ${c.detail}`));

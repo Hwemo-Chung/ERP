@@ -1,3 +1,4 @@
+/* eslint-disable */
 import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -5,9 +6,9 @@ import { confirm, showDiff } from './prompt.mjs';
 
 const START = '<!-- guard:start -->';
 const END = '<!-- guard:end -->';
-export const RULE = `반복되는 실수는 지시문이 아니라 검사로 막는다.
+export const RULE = `지시문은 그대로 두고, 어기면 피해가 큰 규칙에 검사를 더한다.
 
-같은 실수가 두 번 나오면 지시문에 문장을 더하지 않고 타입, 린트 규칙, 테스트, 화면 검사 중 가장 싼 것으로 막는다. 검사로 옮긴 규칙만 지시문에서 지운다. TLA+ 같은 형식 검증은 오프라인 동기화나 상태 전이처럼 순서가 꼬이면 사고가 나는 부분에만 쓴다.
+검사는 타입, 린트 규칙, 테스트, 화면 검사 중 가장 싼 것으로 만든다. 검사를 더했다고 지시문에서 그 규칙을 지우지 않는다. 검사로 만들 수 없는 업무 규칙은 지시문으로 지킨다. TLA+ 같은 형식 검증은 오프라인 동기화나 상태 전이처럼 순서가 꼬이면 사고가 나는 부분에만 쓴다.
 
 저장소에 .guard/guard.mjs가 있으면 작업을 끝내기 전에 node .guard/guard.mjs check를 돌려 통과시킨다. 새 규칙은 .guard/rules/project에, 잡아야 할 예와 통과할 예는 .guard/rule-tests/project에 넣고 node .guard/guard.mjs test로 확인한다. 검사가 실패하면 원인을 고친다. 기준선을 올리거나 검사를 끄는 것은 사용자가 말했을 때만 한다.`;
 export const BLOCK = `${START}\n${RULE}\n${END}`;

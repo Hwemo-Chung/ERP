@@ -17,8 +17,9 @@ pnpm mobile:dev                          # Mobile :4200
 
 ## Critical Rules
 
-1. **State Machine** - Invalid state-transition rules return 400 errors.
-2. **Settlement Lock** - Unlock with HQ_ADMIN authority when an E2002 error occurs.
+1. **inject()** - Use only in class field initializers; do not call it inside methods.
+2. **State Machine** - Invalid state-transition rules return 400 errors.
+3. **Settlement Lock** - Unlock with HQ_ADMIN authority when an E2002 error occurs.
 
 ## Project Skills
 

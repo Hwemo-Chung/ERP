@@ -11,12 +11,14 @@ description: This skill should be used when debugging 401, 409, 400 errors, orde
 | 401 every request | Token expired | Check auth.interceptor.ts |
 | 409 Conflict | Version mismatch | Refetch then retry |
 | E2002 | Settlement locked | HQ_ADMIN unlock |
+| inject() error | Called in method | Move to field initializer |
 | Offline queue stuck | iOS Safari | Manual retry button |
 
 ## Known Bug Patterns
 
 | Component | Bug | Solution |
 |-----------|-----|----------|
+| inject() | In method | Field initializer only |
 | Auth Token | Restore expired | Check isTokenExpired() first |
 | loadOrders | Wrong injection | Use AuthService for user data |
 | Auth Guard | Re-init per route | Use initialized flag |
