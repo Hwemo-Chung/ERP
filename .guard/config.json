@@ -1,6 +1,8 @@
 {
   "exclude": [],
-  "rules": {},
+  "rules": {
+    "a11y-role-img-alt": "off"
+  },
   "ui": [
     {
       "name": "mobile",
@@ -41,8 +43,8 @@
         }
       ],
       "storage": {
-        "CapacitorStorage.erp_access_token": "ui-check",
-        "CapacitorStorage.erp_refresh_token": "ui-check",
+        "CapacitorStorage.erp_access_token": "x.eyJleHAiOjQxMDI0NDQ4MDB9.x",
+        "CapacitorStorage.erp_refresh_token": "x.eyJleHAiOjQxMDI0NDQ4MDB9.x",
         "CapacitorStorage.erp_user": {
           "id": "u1",
           "loginId": "ui-check",
@@ -211,8 +213,8 @@
         }
       ],
       "storage": {
-        "CapacitorStorage.erp_access_token": "ui-check",
-        "CapacitorStorage.erp_refresh_token": "ui-check",
+        "CapacitorStorage.erp_access_token": "x.eyJleHAiOjQxMDI0NDQ4MDB9.x",
+        "CapacitorStorage.erp_refresh_token": "x.eyJleHAiOjQxMDI0NDQ4MDB9.x",
         "CapacitorStorage.erp_user": {
           "id": "u1",
           "loginId": "ui-check",

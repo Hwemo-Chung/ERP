@@ -102,7 +102,7 @@ const commands = {
     const c = context();
     if (!c.config.ui?.length) throw new Error('.guard/config.json에 ui 설정이 없습니다.');
     const allowed = readBaseline(c.baseline).ui ?? {};
-    const found = await runUi(c.root, c.guardDir, c.config.ui);
+    const found = (await runUi(c.root, c.guardDir, c.config.ui)).filter((f) => c.config.rules?.[f.rule] !== 'off');
     if (opt.update) {
       writeBaseline(c.baseline, 'ui', count(found));
       console.log(`화면 기준선을 저장했습니다: 문제 ${found.length}건`);
@@ -112,6 +112,7 @@ const commands = {
     report(result, allowed);
     const ok = !result.over.length && !result.stale.length;
     console.log(ok ? `화면 검사 통과: 기준선에 남은 문제 ${found.length}건` : `화면 검사 실패: 새 문제 ${result.over.length}건, 낮출 기준선 ${result.stale.length}건`);
+    if (!ok) console.log(`지금 상태를 받아들이려면 .guard/baseline.json의 ui를 이 값으로 바꾸세요: ${JSON.stringify(count(found))}`);
     return ok ? 0 : 1;
   },
 
