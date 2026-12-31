@@ -21,7 +21,7 @@ describe('WarehouseService', () => {
   // Note: no interceptors registered here (matches master-data.service.spec.ts convention).
   // The global apiResponseInterceptor already strips the {success,data} envelope before a
   // subscriber sees the body in the real app — what we flush below is that already-unwrapped
-  // shape. Do not add a manual .data.data unwrap in the service to match this.
+  // shape.
 
   it('passes filter params through on getTransactions', async () => {
     const promise = service.getTransactions({ partnerId: 'p1', dateFrom: '2026-07-01', dateTo: '2026-07-31', page: 2 });

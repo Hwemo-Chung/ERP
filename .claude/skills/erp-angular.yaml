@@ -50,21 +50,6 @@ preferred_patterns:
       }
 
 critical_rules:
-  inject_function:
-    rule: "클래스 필드 초기화자에서만 사용"
-    correct: "private readonly service = inject(MyService);"
-    wrong: |
-      someMethod() {
-        const service = inject(MyService); // ERROR!
-      }
-  
-  api_response:
-    rule: "이중 중첩 접근 필수"
-    pattern: "response.data.data"
-    example: |
-      const items = response.data.data;
-      const total = response.data.meta.total;
-
   state_machine:
     rule: "OrderStateMachine 통해서만 상태 전환"
     error_code: "E2001 = Invalid state transition"

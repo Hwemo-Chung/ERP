@@ -22,7 +22,7 @@ describe('MasterDataService', () => {
   // In the real app, the global apiResponseInterceptor (main.ts) already strips the
   // {success,data} envelope before a subscriber sees the body, so what we flush below
   // is the already-unwrapped shape a real HttpClient consumer receives — NOT the raw
-  // wire response. Do not add a manual .data.data unwrap in the service to match this.
+  // wire response.
   it('resolves partner list with paginated shape', async () => {
     const promise = service.getPartners({ page: 1 });
     const req = http.expectOne(r => r.url.includes('/master-data/partners'));

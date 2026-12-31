@@ -6,7 +6,6 @@ description: This skill should be used when working with Angular components, inj
 ## Dependency Injection
 
 ```typescript
-// CORRECT: inject() in field initializer only
 @Component({...})
 export class OrderListPage {
   private authService = inject(AuthService);
@@ -16,11 +15,6 @@ export class OrderListPage {
     const user = this.authService.user();
     const branchCode = user?.branchCode ?? 'ALL';
   }
-}
-
-// WRONG: inject() inside method - Runtime Error!
-loadOrders() {
-  const store = inject(OrdersStore);  // Error!
 }
 ```
 
@@ -50,9 +44,9 @@ import { firstValueFrom } from 'rxjs';
 
 async loadData() {
   const response = await firstValueFrom(
-    this.http.get<ApiResponse>('/api/orders')
+    this.http.get<{ data: Order[]; pagination: Pagination }>('/api/orders')
   );
-  this.orders.set(response.data.data);  // Double nesting!
+  this.orders.set(response.data);
 }
 ```
 

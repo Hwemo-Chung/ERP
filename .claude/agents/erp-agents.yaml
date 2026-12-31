@@ -82,7 +82,7 @@ agents:
           this.isLoading.set(true);
           try {
             const response = await firstValueFrom(this.service.getItems());
-            this.items.set(response.data.data); // 이중 중첩 주의!
+            this.items.set(response.data);
           } finally {
             this.isLoading.set(false);
           }
@@ -91,10 +91,8 @@ agents:
       ```
       
       Critical Rules:
-      1. inject()는 클래스 필드 초기화자에서만 사용
-      2. API 응답은 response.data.data로 접근
-      3. OnPush + Signals 조합 필수
-      4. Template에서 Control Flow (@if, @for) 사용
+      1. OnPush + Signals 조합 필수
+      2. Template에서 Control Flow (@if, @for) 사용
 
   # =====================================
   # NestJS 11.0.0 Backend Specialist
