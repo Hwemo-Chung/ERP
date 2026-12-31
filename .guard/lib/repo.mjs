@@ -1,6 +1,6 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, posix } from 'node:path';
 
 export const GUARD_DIR = '.guard';
 
@@ -62,6 +62,14 @@ function packageManager(root, pkg) {
   return pkg.packageManager?.split('@')[0] ?? 'npm';
 }
 
+function viteOutput(root, dir, script) {
+  const sub = script.match(/\bvite build\s+(?!-)([\w./-]+)/)?.[1] ?? '.';
+  const configs = ['ts', 'mts', 'js', 'mjs'].map((x) => join(root, dir, sub, `vite.config.${x}`));
+  const config = configs.find((f) => existsSync(f));
+  const outDir = config && readFileSync(config, 'utf8').match(/\boutDir:\s*['"]([^'"]+)['"]/)?.[1];
+  return posix.join(dir, sub, outDir ?? 'dist');
+}
+
 function webApp(root, dir, pkg, pm) {
   const deps = { ...pkg.dependencies, ...pkg.devDependencies };
   const at = (p) => (dir ? `${dir}/${p}` : p);
@@ -79,7 +87,7 @@ function webApp(root, dir, pkg, pm) {
     const path = typeof output === 'string' ? output : output.base;
     return { name, build: run('build'), static: at(`${path}${/:application$/.test(build.builder) ? '/browser' : ''}`) };
   }
-  if (deps.vite) return { name, build: run('build'), static: at('dist') };
+  if (deps.vite) return { name, build: run('build'), static: viteOutput(root, dir, pkg.scripts.build) };
   if (deps['react-scripts']) return { name, build: run('build'), static: at('build') };
   if (deps.next && pkg.scripts.start) return { name, build: run('build'), start: run('start'), port: 3000 };
   return null;
@@ -94,6 +102,8 @@ function detectUi(root, files, pm) {
   const page = ['index.html', 'public/index.html', 'docs/index.html', 'web/index.html'].find((f) => files.includes(f));
   return page ? [{ name: 'site', static: page.replace(/\/?index\.html$/, '') || '.' }] : [];
 }
+
+const NOT_NPM = /(^|[\s"';&|/])(selene|lune|rojo|stylua|swift|xcodebuild|flutter|dart|cargo|gradlew?|docker|python3?|make)(\s|$)/;
 
 const NATIVE = {
   python: (files) => ({
@@ -127,17 +137,20 @@ export function detect(root, files) {
     .join('\n');
 
   const jobs = [];
+  const skipped = [];
   if (pkg) {
     const wanted = ['lint', 'typecheck', 'type-check', 'test'].filter((s) => {
       const script = pkg.scripts?.[s];
       return script && !/no test specified/.test(script);
     });
     const missing = wanted.filter((s) => !new RegExp(`\\b(npm|pnpm|yarn|bun)\\b[^\\n]*\\b${s}\\b`).test(workflows));
-    if (missing.length) jobs.push({ name: 'node', node: true, run: missing.map((s) => `${pm} run ${s}`) });
+    const runnable = missing.filter((s) => !NOT_NPM.test(pkg.scripts[s]));
+    skipped.push(...missing.filter((s) => !runnable.includes(s)).map((s) => `${pm} run ${s}`));
+    if (runnable.length) jobs.push({ name: 'node', node: true, run: runnable.map((s) => `${pm} run ${s}`) });
   }
   for (const [name, make] of Object.entries(NATIVE)) {
     const n = make(files);
     if (n.when && !n.skipIf.test(workflows)) jobs.push({ name, run: [...(n.setup ?? []), ...n.run] });
   }
-  return { pm, hasLock: files.some((f) => /^(pnpm-lock\.yaml|yarn\.lock|package-lock\.json|bun\.lockb?)$/.test(f)), jobs, ui: detectUi(root, files, pm) };
+  return { pm, hasLock: files.some((f) => /^(pnpm-lock\.yaml|yarn\.lock|package-lock\.json|bun\.lockb?)$/.test(f)), jobs, skipped, ui: detectUi(root, files, pm) };
 }

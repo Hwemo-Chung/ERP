@@ -102,6 +102,7 @@ export function workflow(root, plan, ui) {
         ...builds.map((b) => `- run: ${scalar(b)}`),
         `- run: npm ci --prefix ${GUARD_DIR}`,
         `- run: ${GUARD_DIR}/node_modules/.bin/playwright install --with-deps chromium`,
+        '- run: sudo apt-get install -y fonts-noto-cjk',
         `- run: node ${GUARD_DIR}/guard.mjs ui --self-test`,
         `- run: node ${GUARD_DIR}/guard.mjs ui`,
         '- uses: actions/upload-artifact@v7',
@@ -173,6 +174,7 @@ export async function init(here, root, opt) {
   console.log(`대상: ${root}`);
   console.log(`넣을 것: ${GUARD_DIR}/ 폴더와 ${WORKFLOW}. 기존 린트 설정과 CI 파일은 바꾸지 않습니다.`);
   console.log(`기존 CI에 없어서 더하는 검사: ${plan.jobs.flatMap((j) => j.run).join(', ') || '없음'}`);
+  if (plan.skipped.length) console.log(`npm으로 설치되지 않는 도구를 써서 뺀 검사: ${plan.skipped.join(', ')}. CI에 넣으려면 그 도구를 설치하는 단계를 직접 더해 주세요.`);
   console.log(`화면 검사: ${ui.map((a) => `${a.name} ${a.routes.map((r) => r.path ?? r).join(' ')}`).join(', ') || '웹 화면을 찾지 못해 넣지 않습니다'}`);
   console.log(`지금 있는 문제 ${found.length}건${old ? '' : '은 기준선에 기록하고, 늘어날 때만 실패합니다'}`);
   for (const [rule, by] of Object.entries(count(found))) {
