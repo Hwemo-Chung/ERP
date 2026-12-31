@@ -57,13 +57,6 @@ critical_rules:
       someMethod() {
         const service = inject(MyService); // ERROR!
       }
-  
-  api_response:
-    rule: "이중 중첩 접근 필수"
-    pattern: "response.data.data"
-    example: |
-      const items = response.data.data;
-      const total = response.data.meta.total;
 
   state_machine:
     rule: "OrderStateMachine 통해서만 상태 전환"

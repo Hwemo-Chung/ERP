@@ -1,0 +1,14 @@
+id: swallowed-error-ts
+language: TypeScript
+severity: error
+message: 오류를 삼키는 빈 처리입니다. 원인을 고치거나 호출한 쪽에 알리세요.
+rule:
+  any:
+    - kind: catch_clause
+      has:
+        field: body
+        regex: '^\{(?:\s|//[^\n]*(?:\n|$)|/\*(?s:.*?)\*/)*\}$'
+    - pattern: $P.catch($H)
+      has:
+        kind: arguments
+        regex: '^\(\s*(?:async\s*)?(?:\(\s*\w*\s*(?::\s*\w+\s*)?\)|\w+)\s*=>\s*\{(?:\s|//[^\n]*(?:\n|$)|/\*(?s:.*?)\*/)*\}\s*\)$'

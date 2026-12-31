@@ -1,0 +1,57 @@
+# guard eafc740a9a4e
+name: Guard
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: guard-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static:
+    name: Static checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: npm ci --prefix .guard
+      - run: node .guard/guard.mjs test
+      - run: node .guard/guard.mjs check
+
+  ui:
+    name: UI checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: static
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: npm install -g pnpm@9.14.4
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter ./apps/mobile run build
+      - run: pnpm --filter ./apps/web run build
+      - run: npm ci --prefix .guard
+      - run: .guard/node_modules/.bin/playwright install --with-deps chromium
+      - run: sudo apt-get install -y fonts-noto-cjk
+      - run: node .guard/guard.mjs ui --self-test
+      - run: node .guard/guard.mjs ui
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: guard-ui
+          path: .guard/out
+          include-hidden-files: true
+          if-no-files-found: ignore

@@ -1,0 +1,12 @@
+id: no-inject-in-method
+valid:
+  - 'class A { private readonly auth = inject(AuthService); }'
+  - 'class A { constructor() { const network = inject(NetworkService); } }'
+  - 'export const authGuard: CanActivateFn = () => { const auth = inject(AuthService); return auth.ok(); };'
+  - 'withMethods((store, http = inject(HttpClient)) => ({ async load() { await http.get("/"); } }))'
+  - 'class A { load() { runInInjectionContext(this.injector, () => { inject(AuthService); }); } }'
+invalid:
+  - 'class A { load() { const store = inject(OrdersStore); } }'
+  - 'class A { async load() { items.forEach(() => inject(OrdersStore)); } }'
+  - 'class A { load = () => { const store = inject(OrdersStore); }; }'
+  - 'withMethods((store) => ({ async load() { const http = inject(HttpClient); } }))'

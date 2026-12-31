@@ -50,9 +50,9 @@ import { firstValueFrom } from 'rxjs';
 
 async loadData() {
   const response = await firstValueFrom(
-    this.http.get<ApiResponse>('/api/orders')
+    this.http.get<{ data: Order[]; pagination: Pagination }>('/api/orders')
   );
-  this.orders.set(response.data.data);  // Double nesting!
+  this.orders.set(response.data);
 }
 ```
 

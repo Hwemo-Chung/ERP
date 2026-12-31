@@ -17,7 +17,9 @@ response_format:
           "meta": { "total": 100, "page": 1, "limit": 20 }
         }
       }
-    access_pattern: "response.data.data"
+    access_pattern:
+      web_and_mobile_apps: "response.data (apiResponseInterceptor strips the outer envelope)"
+      raw_http: "response.data.data"
   
   error:
     structure: |

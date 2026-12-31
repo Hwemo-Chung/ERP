@@ -22,7 +22,7 @@ describe('SettlementFeesService', () => {
   // Note: no interceptors registered here (matches warehouse.service.spec.ts convention).
   // The global apiResponseInterceptor already strips the {success,data} envelope before a
   // subscriber sees the body in the real app — what we flush below is that already-unwrapped
-  // shape. Do not add a manual .data.data unwrap in the service to match this.
+  // shape.
 
   it('posts preview with a { yearMonth } body', async () => {
     const promise = service.preview('2026-07');

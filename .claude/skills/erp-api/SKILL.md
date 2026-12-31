@@ -12,19 +12,17 @@ X-Platform: web|android|ios
 Authorization: Bearer <JWT>
 ```
 
-## Response Structure (CRITICAL)
+## Response Structure
+
+On the wire the API wraps every body as `{ success, data, timestamp }`. In the web and mobile apps `apiResponseInterceptor` strips that wrapper, so app code reads `response.data`. Raw HTTP clients such as curl see both levels.
 
 ```typescript
-interface ApiResponse<T> {
-  success: boolean;
-  data: {
-    data: T[];              // Double nesting!
-    pagination: { nextCursor, hasMore, totalCount }
-  }
+interface ListBody<T> {
+  data: T[];
+  pagination: { nextCursor, hasMore, totalCount }
 }
 
-// Access: response.data.data (NOT response.data)
-const orders = response.data.data;  // Correct
+const orders = response.data;
 ```
 
 ## Pagination

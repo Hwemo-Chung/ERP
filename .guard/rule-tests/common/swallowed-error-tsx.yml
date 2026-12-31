@@ -1,0 +1,5 @@
+id: swallowed-error-tsx
+valid:
+  - "const A = () => { try { a(); } catch (e) { report(e); } return <p/>; };"
+invalid:
+  - "const A = () => { try { a(); } catch {} return <p/>; };"

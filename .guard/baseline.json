@@ -1,0 +1,66 @@
+{
+  "static": {
+    "elided-code": {
+      "apps/web/src/app/features/orders/pages/order-postpone/order-postpone.page.ts": 1,
+      "apps/web/src/app/features/reports/pages/release-summary/release-summary.page.ts": 1
+    },
+    "swallowed-error-ts": {
+      "e2e/pages/base.page.ts": 1,
+      "e2e/specs/completion/completion.spec.ts": 1,
+      "e2e/specs/reports/reports.spec.ts": 2
+    }
+  },
+  "ui": {
+    "a11y-button-name": {
+      "mobile/tabs/assignment@desktop": 2,
+      "mobile/tabs/assignment@phone": 2,
+      "web/@desktop": 1,
+      "web/@phone": 1,
+      "web/tabs/assignment@desktop": 2,
+      "web/tabs/assignment@phone": 2,
+      "web/tabs/dashboard@desktop": 1,
+      "web/tabs/dashboard@phone": 1,
+      "web/tabs/orders@desktop": 1
+    },
+    "a11y-color-contrast": {
+      "mobile/tabs/assignment@desktop": 4,
+      "mobile/tabs/assignment@phone": 4,
+      "mobile/tabs/dashboard@desktop": 11,
+      "mobile/tabs/dashboard@phone": 11,
+      "mobile/tabs/orders@desktop": 7,
+      "mobile/tabs/orders@phone": 7,
+      "mobile/tabs/settings@desktop": 5,
+      "mobile/tabs/settings@phone": 5,
+      "web/tabs/assignment@desktop": 7,
+      "web/tabs/assignment@phone": 7,
+      "web/tabs/dashboard@desktop": 7,
+      "web/tabs/dashboard@phone": 1,
+      "web/tabs/orders@desktop": 8,
+      "web/tabs/orders@phone": 7,
+      "web/tabs/settings@desktop": 1,
+      "web/tabs/settings@phone": 1
+    },
+    "a11y-label": {
+      "web/tabs/orders@desktop": 4
+    },
+    "a11y-scrollable-region-focusable": {
+      "mobile/tabs/dashboard@desktop": 1,
+      "mobile/tabs/dashboard@phone": 1
+    },
+    "a11y-select-name": {
+      "web/tabs/orders@desktop": 1
+    },
+    "console-error": {
+      "web/@desktop": 1,
+      "web/@phone": 1,
+      "web/tabs/assignment@desktop": 1,
+      "web/tabs/assignment@phone": 1,
+      "web/tabs/dashboard@desktop": 1,
+      "web/tabs/dashboard@phone": 1,
+      "web/tabs/orders@desktop": 1,
+      "web/tabs/orders@phone": 1,
+      "web/tabs/settings@desktop": 1,
+      "web/tabs/settings@phone": 1
+    }
+  }
+}

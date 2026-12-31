@@ -1,0 +1,358 @@
+{
+  "exclude": [],
+  "rules": {
+    "a11y-role-img-alt": "off"
+  },
+  "ui": [
+    {
+      "name": "mobile",
+      "build": "pnpm --filter ./apps/mobile run build",
+      "static": "apps/mobile/www/browser",
+      "routes": [
+        {
+          "path": "/",
+          "landsOn": "/auth/login",
+          "see": "로그인",
+          "storage": {}
+        },
+        {
+          "path": "/tabs/orders",
+          "see": "김하늘"
+        },
+        {
+          "path": "/tabs/dashboard",
+          "see": "상태별 현황"
+        },
+        {
+          "path": "/tabs/assignment"
+        },
+        {
+          "path": "/tabs/settings"
+        }
+      ],
+      "viewports": [
+        {
+          "name": "phone",
+          "width": 390,
+          "height": 844
+        },
+        {
+          "name": "desktop",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "storage": {
+        "CapacitorStorage.erp_access_token": "x.eyJleHAiOjQxMDI0NDQ4MDB9.x",
+        "CapacitorStorage.erp_refresh_token": "x.eyJleHAiOjQxMDI0NDQ4MDB9.x",
+        "CapacitorStorage.erp_user": {
+          "id": "u1",
+          "loginId": "ui-check",
+          "username": "ui-check",
+          "name": "화면 검사",
+          "fullName": "화면 검사",
+          "email": "ui-check@example.com",
+          "phone": "",
+          "roles": [
+            "HQ_ADMIN"
+          ],
+          "branchId": "b1",
+          "branchCode": "SEOUL",
+          "locale": "ko"
+        }
+      },
+      "mock": [
+        {
+          "url": "**/api/v1/orders/stats*",
+          "json": {
+            "success": true,
+            "data": {
+              "total": 2,
+              "unassigned": 1,
+              "assigned": 1,
+              "confirmed": 0,
+              "released": 0,
+              "dispatched": 0,
+              "completed": 0,
+              "cancelled": 0,
+              "pending": 1
+            }
+          }
+        },
+        {
+          "url": "**/api/v1/orders?*",
+          "json": {
+            "success": true,
+            "data": {
+              "data": [
+                {
+                  "id": "o1",
+                  "orderNo": "ORD-0001",
+                  "branchId": "b1",
+                  "branchCode": "SEOUL",
+                  "status": "ASSIGNED",
+                  "appointmentDate": "2030-01-15",
+                  "appointmentSlot": "10:00-12:00",
+                  "customerName": "김하늘",
+                  "customerPhone": "010-0000-0001",
+                  "address": {
+                    "line1": "테스트로 1",
+                    "city": "서울"
+                  },
+                  "installerId": "i1",
+                  "installerName": "이기사",
+                  "version": 1,
+                  "createdAt": 0,
+                  "updatedAt": 0,
+                  "lines": []
+                },
+                {
+                  "id": "o2",
+                  "orderNo": "ORD-0002",
+                  "branchId": "b1",
+                  "branchCode": "SEOUL",
+                  "status": "UNASSIGNED",
+                  "appointmentDate": "2030-01-16",
+                  "appointmentSlot": "14:00-16:00",
+                  "customerName": "이름이아주길어서줄바꿈이필요한고객",
+                  "customerPhone": "010-0000-0002",
+                  "address": {
+                    "line1": "아주 긴 도로명 주소가 들어가는 경우를 확인하는 테스트로 1234번길 56",
+                    "city": "서울"
+                  },
+                  "version": 1,
+                  "createdAt": 0,
+                  "updatedAt": 0,
+                  "lines": []
+                }
+              ],
+              "pagination": {
+                "total": 2,
+                "page": 1,
+                "limit": 20
+              }
+            }
+          }
+        },
+        {
+          "url": "**/api/v1/metadata/installers*",
+          "json": {
+            "success": true,
+            "data": [
+              {
+                "id": "i1",
+                "name": "이기사",
+                "phone": "010-0000-0003",
+                "branchId": "b1",
+                "branchCode": "SEOUL",
+                "status": "ACTIVE"
+              }
+            ]
+          }
+        },
+        {
+          "url": "**/api/v1/reports/summary*",
+          "json": {
+            "success": true,
+            "data": {
+              "summary": {
+                "total": 2,
+                "completed": 0,
+                "pending": 2,
+                "cancelled": 0,
+                "completionRate": "0.0",
+                "cancellationRate": "0.0"
+              },
+              "statusBreakdown": {
+                "UNASSIGNED": 1,
+                "ASSIGNED": 1
+              }
+            }
+          }
+        },
+        {
+          "url": "**/api/v1/**",
+          "json": {
+            "success": true,
+            "data": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "web",
+      "build": "pnpm --filter ./apps/web run build",
+      "static": "apps/web/dist/web/browser",
+      "routes": [
+        {
+          "path": "/",
+          "landsOn": "/auth/login",
+          "see": "로그인",
+          "storage": {}
+        },
+        {
+          "path": "/tabs/orders",
+          "see": "김하늘"
+        },
+        {
+          "path": "/tabs/dashboard",
+          "see": "상태별 현황"
+        },
+        {
+          "path": "/tabs/assignment"
+        },
+        {
+          "path": "/tabs/settings"
+        }
+      ],
+      "viewports": [
+        {
+          "name": "phone",
+          "width": 390,
+          "height": 844
+        },
+        {
+          "name": "desktop",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "storage": {
+        "CapacitorStorage.erp_access_token": "x.eyJleHAiOjQxMDI0NDQ4MDB9.x",
+        "CapacitorStorage.erp_refresh_token": "x.eyJleHAiOjQxMDI0NDQ4MDB9.x",
+        "CapacitorStorage.erp_user": {
+          "id": "u1",
+          "loginId": "ui-check",
+          "username": "ui-check",
+          "name": "화면 검사",
+          "fullName": "화면 검사",
+          "email": "ui-check@example.com",
+          "phone": "",
+          "roles": [
+            "HQ_ADMIN"
+          ],
+          "branchId": "b1",
+          "branchCode": "SEOUL",
+          "locale": "ko"
+        }
+      },
+      "mock": [
+        {
+          "url": "**/api/v1/orders/stats*",
+          "json": {
+            "success": true,
+            "data": {
+              "total": 2,
+              "unassigned": 1,
+              "assigned": 1,
+              "confirmed": 0,
+              "released": 0,
+              "dispatched": 0,
+              "completed": 0,
+              "cancelled": 0,
+              "pending": 1
+            }
+          }
+        },
+        {
+          "url": "**/api/v1/orders?*",
+          "json": {
+            "success": true,
+            "data": {
+              "data": [
+                {
+                  "id": "o1",
+                  "orderNo": "ORD-0001",
+                  "branchId": "b1",
+                  "branchCode": "SEOUL",
+                  "status": "ASSIGNED",
+                  "appointmentDate": "2030-01-15",
+                  "appointmentSlot": "10:00-12:00",
+                  "customerName": "김하늘",
+                  "customerPhone": "010-0000-0001",
+                  "address": {
+                    "line1": "테스트로 1",
+                    "city": "서울"
+                  },
+                  "installerId": "i1",
+                  "installerName": "이기사",
+                  "version": 1,
+                  "createdAt": 0,
+                  "updatedAt": 0,
+                  "lines": []
+                },
+                {
+                  "id": "o2",
+                  "orderNo": "ORD-0002",
+                  "branchId": "b1",
+                  "branchCode": "SEOUL",
+                  "status": "UNASSIGNED",
+                  "appointmentDate": "2030-01-16",
+                  "appointmentSlot": "14:00-16:00",
+                  "customerName": "이름이아주길어서줄바꿈이필요한고객",
+                  "customerPhone": "010-0000-0002",
+                  "address": {
+                    "line1": "아주 긴 도로명 주소가 들어가는 경우를 확인하는 테스트로 1234번길 56",
+                    "city": "서울"
+                  },
+                  "version": 1,
+                  "createdAt": 0,
+                  "updatedAt": 0,
+                  "lines": []
+                }
+              ],
+              "pagination": {
+                "total": 2,
+                "page": 1,
+                "limit": 20
+              }
+            }
+          }
+        },
+        {
+          "url": "**/api/v1/metadata/installers*",
+          "json": {
+            "success": true,
+            "data": [
+              {
+                "id": "i1",
+                "name": "이기사",
+                "phone": "010-0000-0003",
+                "branchId": "b1",
+                "branchCode": "SEOUL",
+                "status": "ACTIVE"
+              }
+            ]
+          }
+        },
+        {
+          "url": "**/api/v1/reports/summary*",
+          "json": {
+            "success": true,
+            "data": {
+              "summary": {
+                "total": 2,
+                "completed": 0,
+                "pending": 2,
+                "cancelled": 0,
+                "completionRate": "0.0",
+                "cancellationRate": "0.0"
+              },
+              "statusBreakdown": {
+                "UNASSIGNED": 1,
+                "ASSIGNED": 1
+              }
+            }
+          }
+        },
+        {
+          "url": "**/api/v1/**",
+          "json": {
+            "success": true,
+            "data": []
+          }
+        }
+      ]
+    }
+  ]
+}

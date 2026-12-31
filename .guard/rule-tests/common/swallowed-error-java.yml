@@ -1,0 +1,5 @@
+id: swallowed-error-java
+valid:
+  - "class A { void f() { try { a(); } catch (Exception e) { log(e); } } }"
+invalid:
+  - "class A { void f() { try { a(); } catch (Exception e) { } } }"

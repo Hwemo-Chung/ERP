@@ -1,0 +1,6 @@
+ruleDirs:
+  - rules/common
+  - rules/project
+testConfigs:
+  - testDir: rule-tests/common
+  - testDir: rule-tests/project

@@ -1,0 +1,7 @@
+id: swallowed-error-js
+valid:
+  - "try { a(); } catch (e) { report(e); }"
+invalid:
+  - "try { a(); } catch (e) {}"
+  - "fetch(u).catch(() => {});"
+  - "fetch(u).catch(e => { /* noop */ });"
